@@ -963,7 +963,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
 
   function parse(json) {
     if (!json || json.campaignId !== CAMPAIGN_ID || !json.boards || typeof json.boards !== 'object') throw new Error('bad payload');
-    const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boards: {} };
+    const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boardNotes: json.boardNotes && typeof json.boardNotes === 'object' ? json.boardNotes : {}, boards: {} };
     for (const key of Object.keys(BOARDS)) {
       const rows = Array.isArray(json.boards[key]) ? json.boards[key] : [];
       out.boards[key] = rows.filter(r => r && typeof r === 'object' && amount(r.volume) != null).slice(0, 80);
@@ -999,7 +999,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
       if (i === 0) { const c = el('span', 'crown'); c.innerHTML = CROWN; card.append(c); }
       card.append(el('span', 'medal m' + (i + 1), String(i + 1)));
       card.append(el('p', 'pod-name', r ? (key === 'user' ? r.user : r.name) : 'Open spot'));
-      card.append(el('p', 'pod-sub', r ? (key === 'user' ? r.community || '' : r.code || '') : 'Updates after start'));
+      card.append(el('p', 'pod-sub', r ? (key === 'user' ? r.community || '' : enCode(r.code)) : 'Updates after start'));
       card.append(el('p', 'pod-vol', r ? vol.format(r.volume) + ' U' : '—'));
       const rw = el('p', 'pod-reward'); rw.append(el('b', null, String(r ? r.reward : prizes[i])), ' U');
       card.append(rw);
@@ -1012,6 +1012,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
   function nameCell(name, sub) { const td = el('td'); td.append(el('span', 'c-name', name)); if (sub) td.append(el('span', 'c-sub', sub)); return td; }
   function numCell(v, extra) { return el('td', 'numeric' + (extra ? ' ' + extra : ''), v); }
   function rewardCell(r) { return el('td', 'numeric reward-cell' + (r ? '' : ' none'), r ? r + ' U' : '—'); }
+  const enCode = c => String(c || '').replace(/^\u5408\u5e76(\d+)\u4e2a\u9080\u8bf7\u7801$/, '$1 codes merged');
   const pad = n => String(n).padStart(2, '0');
 
   function threshold(id, text, hint, open) {
@@ -1069,9 +1070,9 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
       renderPlaceholder(key);
       empty.hidden = false;
       const before = Date.now() < startsAt;
-      $('empty-title').textContent = before ? 'Not started yet' : !data ? 'Board data connecting' : data.note ? data.note : key === 'new' ? 'No new communities yet' : 'No rankings yet';
+      $('empty-title').textContent = before ? 'Not started yet' : !data || data.boardNotes[key] ? 'Board data connecting' : data.note ? data.note : key === 'new' ? 'No new communities yet' : 'No rankings yet';
       $('empty-description').textContent = before ? 'Live rankings appear automatically after the start on Dec 2, 18:00 (UTC+8).'
-        : !data ? 'Registered communities are being connected; live rankings will appear once that is done.' : key === 'new' ? 'New communities appear here after signing up and trading, and rank once all four conditions are verified.' : 'Data appears after sync. Please refresh later.';
+        : !data ? 'Registered communities are being connected; live rankings will appear once that is done.' : data.boardNotes[key] ? 'This board is being connected to the backend. Live rankings appear automatically once it is connected.' : key === 'new' ? 'New communities appear here after signing up and trading, and rank once all four conditions are verified.' : 'Data appears after sync. Please refresh later.';
     } else {
       empty.hidden = true;
       const frag = document.createDocumentFragment();
@@ -1087,9 +1088,9 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
         } else if (key === 'new') {
           const tag = el('span', 'tag ' + (r.qualified ? 'ok' : r.volumeMet && r.usersMet ? 'wait' : 'no'), r.qualified ? 'Qualified' : r.volumeMet && r.usersMet ? 'Pending check' : 'Not yet');
           const st = el('td'); st.append(tag);
-          tr.append(rankCell(r.rank), nameCell(r.name, r.code), numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), st, rewardCell(r.reward));
+          tr.append(rankCell(r.rank), nameCell(r.name, enCode(r.code)), numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), st, rewardCell(r.reward));
         } else {
-          tr.append(rankCell(r.rank), nameCell(r.name, r.code), numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), rewardCell(r.reward));
+          tr.append(rankCell(r.rank), nameCell(r.name, enCode(r.code)), numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), rewardCell(r.reward));
         }
         frag.append(tr);
       });
@@ -1097,7 +1098,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     }
     const t = data ? data.totals : {};
     $('board-foot').innerHTML = data && (t.communities || t.traders)
-      ? 'Communities <b>' + int.format(t.communities || 0) + '</b> · Active traders <b>' + int.format(t.traders || 0) + '</b> · Total community volume <b>' + vol.format(t.volume || 0) + '</b> U'
+      ? 'Communities <b>' + int.format(t.communities || 0) + '</b>' + (t.traders ? ' · Active traders <b>' + int.format(t.traders) + '</b>' : '')
       : 'Community count and total volume appear after the start';
   }
 

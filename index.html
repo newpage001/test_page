@@ -946,7 +946,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
 
   function parse(json) {
     if (!json || json.campaignId !== CAMPAIGN_ID || !json.boards || typeof json.boards !== 'object') throw new Error('bad payload');
-    const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boards: {} };
+    const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boardNotes: json.boardNotes && typeof json.boardNotes === 'object' ? json.boardNotes : {}, boards: {} };
     for (const key of Object.keys(BOARDS)) {
       const rows = Array.isArray(json.boards[key]) ? json.boards[key] : [];
       out.boards[key] = rows.filter(r => r && typeof r === 'object' && amount(r.volume) != null).slice(0, 80);
@@ -1052,9 +1052,9 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
       renderPlaceholder(key);
       empty.hidden = false;
       const before = Date.now() < startsAt;
-      $('empty-title').textContent = before ? '活动尚未开始' : !data ? '榜单数据接入中' : data.note ? data.note : key === 'new' ? '暂无新社区数据' : '暂无排名';
+      $('empty-title').textContent = before ? '活动尚未开始' : !data || data.boardNotes[key] ? '榜单数据接入中' : data.note ? data.note : key === 'new' ? '暂无新社区数据' : '暂无排名';
       $('empty-description').textContent = before ? '12 月 2 日 18:00（UTC+8）开赛后，榜单自动显示实时排名。'
-        : !data ? '报名社区正在统一接入后端，接入后榜单自动显示实时排名。' : key === 'new' ? '新社区报名并产生交易后会出现在这里，四项条件核实后进入排名。' : '数据同步后自动显示，请稍后刷新。';
+        : !data ? '报名社区正在统一接入后端，接入后榜单自动显示实时排名。' : data.boardNotes[key] ? '该榜单数据正在接入后端，接入后自动显示实时排名。' : key === 'new' ? '新社区报名并产生交易后会出现在这里，四项条件核实后进入排名。' : '数据同步后自动显示，请稍后刷新。';
     } else {
       empty.hidden = true;
       const frag = document.createDocumentFragment();
@@ -1080,7 +1080,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     }
     const t = data ? data.totals : {};
     $('board-foot').innerHTML = data && (t.communities || t.traders)
-      ? '参赛社区 <b>' + int.format(t.communities || 0) + '</b> 个 · 有交易用户 <b>' + int.format(t.traders || 0) + '</b> 人 · 社区总交易量 <b>' + vol.format(t.volume || 0) + '</b> U'
+      ? '参赛社区 <b>' + int.format(t.communities || 0) + '</b> 个' + (t.traders ? ' · 有交易用户 <b>' + int.format(t.traders) + '</b> 人' : '')
       : '开赛后显示参赛社区数与总交易量';
   }
 
