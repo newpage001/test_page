@@ -1050,9 +1050,9 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
       renderPlaceholder(key);
       empty.hidden = false;
       const before = Date.now() < startsAt;
-      $('empty-title').textContent = before ? '活动尚未开始' : data && data.note ? data.note : key === 'new' ? '暂无新社区数据' : '暂无排名';
+      $('empty-title').textContent = before ? '活动尚未开始' : !data ? '榜单数据接入中' : data.note ? data.note : key === 'new' ? '暂无新社区数据' : '暂无排名';
       $('empty-description').textContent = before ? '12 月 2 日 18:00（UTC+8）开赛后，榜单自动显示实时排名。'
-        : key === 'new' ? '新社区报名并产生交易后会出现在这里，四项条件核实后进入排名。' : '数据同步后自动显示，请稍后刷新。';
+        : !data ? '报名社区正在统一接入后端，接入后榜单自动显示实时排名。' : key === 'new' ? '新社区报名并产生交易后会出现在这里，四项条件核实后进入排名。' : '数据同步后自动显示，请稍后刷新。';
     } else {
       empty.hidden = true;
       const frag = document.createDocumentFragment();
@@ -1096,8 +1096,8 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
       const src = snapshot.sourceUpdated ? new Date(snapshot.sourceUpdated.replace(' ', 'T') + '+08:00') : null;
       $('updated-at').textContent = src && !isNaN(src) && src >= startsAt ? dateFmt.format(src) + '（UTC+8）' : '—';
     } catch {
-      status.textContent = snapshot ? '刷新失败 · 显示上次结果' : (Date.now() < startsAt ? '等待开赛' : '暂时无法获取');
-      status.dataset.state = snapshot || Date.now() < startsAt ? 'ready' : 'error';
+      status.textContent = snapshot ? '刷新失败 · 显示上次结果' : (Date.now() < startsAt ? '等待开赛' : '榜单数据接入中');
+      status.dataset.state = snapshot || Date.now() < startsAt ? 'ready' : 'loading';
     } finally {
       clearTimeout(timer); loading = false; btn.disabled = false; render();
     }
