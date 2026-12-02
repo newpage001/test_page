@@ -766,6 +766,7 @@ footer{background:#120a06}
         <button type="button" class="tab" role="tab" id="tab-stock" aria-controls="board-panel" aria-selected="true" data-board="stock">存量社区交易榜<small>800 U</small></button>
         <button type="button" class="tab" role="tab" id="tab-new" aria-controls="board-panel" aria-selected="false" data-board="new">新社区榜<small>500 U</small></button>
         <button type="button" class="tab" role="tab" id="tab-user" aria-controls="board-panel" aria-selected="false" data-board="user">用户交易榜<small>500 U</small></button>
+        <button type="button" class="tab" role="tab" id="tab-spark" aria-controls="board-panel" aria-selected="false" data-board="spark">日活火种榜<small>500 U</small></button>
       </div>
       <div id="board-panel" role="tabpanel" aria-labelledby="tab-stock">
         <div class="board-meta"><span id="data-status" class="data-status" role="status" aria-live="polite">连接中</span><span>数据更新：<time id="updated-at">—</time></span></div>
@@ -934,6 +935,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     stock: { prizes: [200, 150, 120, 100, 80, 60, 40, 25, 15, 10], label: '存量社区交易榜' },
     new: { prizes: [120, 90, 75, 60, 45, 35, 30, 20, 15, 10], label: '新社区榜' },
     user: { prizes: [120, 90, 70, 60, 50, 40, 30, 20, 10, 10], label: '用户交易榜' },
+    spark: { prizes: [], label: '日活火种榜' },
   };
   const $ = id => document.getElementById(id);
   const vol = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -949,7 +951,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boardNotes: json.boardNotes && typeof json.boardNotes === 'object' ? json.boardNotes : {}, boards: {} };
     for (const key of Object.keys(BOARDS)) {
       const rows = Array.isArray(json.boards[key]) ? json.boards[key] : [];
-      out.boards[key] = rows.filter(r => r && typeof r === 'object' && amount(r.volume) != null).slice(0, 80);
+      out.boards[key] = rows.filter(r => r && typeof r === 'object' && (key === 'spark' ? Number.isInteger(r.days) && r.days >= 0 : amount(r.volume) != null)).slice(0, 100);
     }
     return out;
   }
@@ -1034,16 +1036,51 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     stock: '赛前已合作的返佣社区按 <b>本人＋一级＋二级</b> 交易量排名，<b>前 10 名</b>瓜分 800 U，第 1 名 200 U。',
     new: '本期首次签约的社区，<b>四项条件齐备</b>后按交易量排名，<b>前 10 名</b>瓜分 500 U；未达标社区只展示进度。',
     user: '参赛社区内的普通用户按 <b>个人交易量</b> 排名，<b>前 10 名</b>瓜分 500 U，第 1 名 120 U，不设门槛。',
+    spark: '参赛社区一级、二级用户单日现货交易 <b>≥ 50 U</b> 记 1 天，<b>累计满 7 天</b>进入抽奖池，赛后公开抽 <b>10 人 × 50 U</b>，可与用户交易榜叠加。',
   };
+
+  const SPARK_DAYS = 7;
+  function renderSpark(data) {
+    const rows = data ? data.boards.spark : [];
+    setHead([{ t: '用户', w: '34%' }, { t: '所属社区', w: '26%', m: true }, { t: '有效天数', w: '22%', num: true }, { t: '状态', w: '18%' }]);
+    $('thresholds').hidden = false; $('th-note').hidden = true; $('podium').hidden = true;
+    const ok = data && data.totals ? data.totals.sparkQualified || 0 : 0;
+    threshold('th-a', '单日现货 ≥ <b>50</b> U 记 1 天', '累计满 7 天进入抽奖池，不要求连续');
+    threshold('th-b', '已达标 <b>' + int.format(ok) + '</b> 人', '赛后公开抽 10 人 × 50 U，每个社区最多 2 人中奖');
+    const empty = $('empty-state');
+    if (!rows.length) {
+      $('board-body').replaceChildren();
+      empty.hidden = false;
+      const before = Date.now() < startsAt;
+      $('empty-title').textContent = before ? '活动尚未开始' : !data || data.boardNotes.spark ? '榜单数据接入中' : '暂无达标进度';
+      $('empty-description').textContent = before ? '开赛后按每天的现货交易额统计有效天数。' : '参赛用户单日现货满 50 U 后会出现在这里。';
+    } else {
+      empty.hidden = true;
+      const frag = document.createDocumentFragment();
+      rows.forEach(r => {
+        const tr = el('tr', r.qualified ? 'prize-row' : '');
+        const who = el('td'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
+        const days = el('td', 'numeric vol-cell'); days.append(el('span', 'vol-num', Math.min(r.days, 99) + ' / ' + SPARK_DAYS));
+        const bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.max(4, Math.min(100, r.days / SPARK_DAYS * 100)).toFixed(0) + '%'; bar.append(fill); days.append(bar);
+        const st = el('td'); st.append(el('span', 'tag ' + (r.qualified ? 'ok' : 'no'), r.qualified ? '已达标' : '还差 ' + (SPARK_DAYS - r.days) + ' 天'));
+        tr.append(who, el('td', 'hide-m c-comm', r.community || '—'), days, st);
+        frag.append(tr);
+      });
+      $('board-body').replaceChildren(frag);
+    }
+    $('board-foot').innerHTML = '有效天数按北京时间自然日计算，当天数据在次日 00:15 后的刷新里补齐';
+  }
 
   function render() {
     const key = current, data = snapshot, rows = data ? data.boards[key] : [];
+    $('podium').hidden = false;
     $('board-intro').innerHTML = INTRO[key];
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
     if (key === 'user') setHead([{ t: '排名', w: '14%' }, { t: '用户', w: '30%' }, { t: '所属社区', w: '24%', m: true }, { t: '交易量（U）', w: '18%', num: true }, { t: '预计奖励', w: '14%', num: true }]);
     else if (key === 'new') setHead([{ t: '排名', w: '13%' }, { t: '社区', w: '29%' }, { t: '有效用户', w: '13%', num: true, m: true }, { t: '交易量（U）', w: '20%', num: true }, { t: '状态', w: '13%' }, { t: '预计奖励', w: '12%', num: true }]);
     else setHead([{ t: '排名', w: '13%' }, { t: '社区', w: '35%' }, { t: '有效用户', w: '14%', num: true, m: true }, { t: '交易量（U）', w: '22%', num: true }, { t: '预计奖励', w: '16%', num: true }]);
+    if (key === 'spark') return renderSpark(data);
     renderThresholds(key, rows);
     renderPodium(key, rows);
 

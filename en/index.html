@@ -783,6 +783,7 @@ footer{background:#120a06}
         <button type="button" class="tab" role="tab" id="tab-stock" aria-controls="board-panel" aria-selected="true" data-board="stock">Existing Community Board<small>800 U</small></button>
         <button type="button" class="tab" role="tab" id="tab-new" aria-controls="board-panel" aria-selected="false" data-board="new">New Community Board<small>500 U</small></button>
         <button type="button" class="tab" role="tab" id="tab-user" aria-controls="board-panel" aria-selected="false" data-board="user">Trader Board<small>500 U</small></button>
+        <button type="button" class="tab" role="tab" id="tab-spark" aria-controls="board-panel" aria-selected="false" data-board="spark">Daily Spark Board<small>500 U</small></button>
       </div>
       <div id="board-panel" role="tabpanel" aria-labelledby="tab-stock">
         <div class="board-meta"><span id="data-status" class="data-status" role="status" aria-live="polite">Connecting</span><span>Updated: <time id="updated-at">—</time></span></div>
@@ -951,6 +952,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     stock: { prizes: [200, 150, 120, 100, 80, 60, 40, 25, 15, 10], label: 'Existing Community Board' },
     new: { prizes: [120, 90, 75, 60, 45, 35, 30, 20, 15, 10], label: 'New Community Board' },
     user: { prizes: [120, 90, 70, 60, 50, 40, 30, 20, 10, 10], label: 'Trader Board' },
+    spark: { prizes: [], label: 'Daily Spark Board' },
   };
   const $ = id => document.getElementById(id);
   const vol = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -966,7 +968,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     const out = { phase: json.phase, note: json.note || '', sourceUpdated: json.sourceUpdated || null, totals: json.totals || {}, boardNotes: json.boardNotes && typeof json.boardNotes === 'object' ? json.boardNotes : {}, boards: {} };
     for (const key of Object.keys(BOARDS)) {
       const rows = Array.isArray(json.boards[key]) ? json.boards[key] : [];
-      out.boards[key] = rows.filter(r => r && typeof r === 'object' && amount(r.volume) != null).slice(0, 80);
+      out.boards[key] = rows.filter(r => r && typeof r === 'object' && (key === 'spark' ? Number.isInteger(r.days) && r.days >= 0 : amount(r.volume) != null)).slice(0, 100);
     }
     return out;
   }
@@ -1052,16 +1054,51 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     stock: 'Existing referral communities rank by <b>leader + Tier 1 + Tier 2</b> volume; the <b>top 10</b> share 800 U, #1 gets 200 U.',
     new: 'Communities joining for the first time rank by volume once <b>all four conditions</b> are met; the <b>top 10</b> share 500 U. Unqualified ones show progress only.',
     user: 'Members of participating communities rank by <b>personal volume</b>; the <b>top 10</b> share 500 U, #1 gets 120 U. No minimum.',
+    spark: 'Tier-1 and Tier-2 users of participating communities log 1 day for each day with <b>≥ 50 U</b> of spot trading. <b>Reach 7 days</b> to enter the draw — <b>10 winners × 50 U</b> drawn publicly after the contest, stackable with the Trader Board.',
   };
+
+  const SPARK_DAYS = 7;
+  function renderSpark(data) {
+    const rows = data ? data.boards.spark : [];
+    setHead([{ t: 'Trader', w: '34%' }, { t: 'Community', w: '26%', m: true }, { t: 'Active days', w: '22%', num: true }, { t: 'Status', w: '18%' }]);
+    $('thresholds').hidden = false; $('th-note').hidden = true; $('podium').hidden = true;
+    const ok = data && data.totals ? data.totals.sparkQualified || 0 : 0;
+    threshold('th-a', '<b>≥ 50</b> U spot in a day = 1 day', '7 days (not necessarily consecutive) enter the draw');
+    threshold('th-b', '<b>' + int.format(ok) + '</b> qualified so far', 'Public draw after the contest: 10 × 50 U, max 2 winners per community');
+    const empty = $('empty-state');
+    if (!rows.length) {
+      $('board-body').replaceChildren();
+      empty.hidden = false;
+      const before = Date.now() < startsAt;
+      $('empty-title').textContent = before ? 'Not started yet' : !data || data.boardNotes.spark ? 'Board data connecting' : 'No progress yet';
+      $('empty-description').textContent = before ? 'Active days are counted from daily spot volume after the start.' : 'Traders appear here once they log a day with 50 U of spot trading.';
+    } else {
+      empty.hidden = true;
+      const frag = document.createDocumentFragment();
+      rows.forEach(r => {
+        const tr = el('tr', r.qualified ? 'prize-row' : '');
+        const who = el('td'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
+        const days = el('td', 'numeric vol-cell'); days.append(el('span', 'vol-num', Math.min(r.days, 99) + ' / ' + SPARK_DAYS));
+        const bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.max(4, Math.min(100, r.days / SPARK_DAYS * 100)).toFixed(0) + '%'; bar.append(fill); days.append(bar);
+        const st = el('td'); st.append(el('span', 'tag ' + (r.qualified ? 'ok' : 'no'), r.qualified ? 'Qualified' : (SPARK_DAYS - r.days) + ' more days'));
+        tr.append(who, el('td', 'hide-m c-comm', r.community || '—'), days, st);
+        frag.append(tr);
+      });
+      $('board-body').replaceChildren(frag);
+    }
+    $('board-foot').innerHTML = 'Days follow the UTC+8 calendar; each day is complete after the 00:15 refresh the next day';
+  }
 
   function render() {
     const key = current, data = snapshot, rows = data ? data.boards[key] : [];
+    $('podium').hidden = false;
     $('board-intro').innerHTML = INTRO[key];
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
     if (key === 'user') setHead([{ t: 'Rank', w: '14%' }, { t: 'User', w: '30%' }, { t: 'Community', w: '24%', m: true }, { t: 'Volume (U)', w: '18%', num: true }, { t: 'Est. reward', w: '14%', num: true }]);
     else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume (U)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Est. reward', w: '12%', num: true }]);
     else setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '35%' }, { t: 'Active users', w: '14%', num: true, m: true }, { t: 'Volume (U)', w: '22%', num: true }, { t: 'Est. reward', w: '16%', num: true }]);
+    if (key === 'spark') return renderSpark(data);
     renderThresholds(key, rows);
     renderPodium(key, rows);
 
