@@ -727,6 +727,75 @@ footer{background:#120a06}
 .topnav a.lang{border:1px solid rgba(255,200,120,.4);border-radius:6px;padding:2px 10px;color:#ffe2a8}
 @media(max-width:760px){.topnav a.lang{display:inline-block;margin-left:12px}}
 
+
+html,body{background-color:#0d0806}
+
+.tabs{scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar{display:none}
+.board-scroll,.table-scroll{scrollbar-width:thin;scrollbar-color:rgba(255,170,70,.35) transparent}
+.board-scroll::-webkit-scrollbar,.table-scroll::-webkit-scrollbar{width:6px;height:6px}
+.board-scroll::-webkit-scrollbar-track,.table-scroll::-webkit-scrollbar-track{background:transparent}
+.board-scroll::-webkit-scrollbar-thumb,.table-scroll::-webkit-scrollbar-thumb{background:rgba(255,170,70,.32);border-radius:6px}
+.board-scroll::-webkit-scrollbar-corner{background:transparent}
+
+.board-scroll{max-height:860px}
+
+.panel-head{align-items:center}
+.panel-head>div{flex:1 1 360px;min-width:0}
+
+.ps h3{min-height:2.7em;display:flex;align-items:center;justify-content:center;line-height:1.35}
+
+.tab{white-space:nowrap}
+@media(max-width:960px){
+  .board-table{min-width:0}
+  .prize-table thead th{white-space:normal;line-height:1.35;vertical-align:bottom}
+  .prize-table th,.prize-table td{padding-left:8px;padding-right:8px}
+}
+@media(max-width:760px){
+  
+  .tabs{padding:0 12px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .tab{font-size:15px;padding-left:10px;padding-right:10px}
+  .board-scroll{max-height:none}
+  
+  .c-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+  .c-name{word-break:normal;overflow-wrap:anywhere}
+  .board-table th,.board-table td{padding:10px 6px}
+  .board-table .reward-cell{white-space:nowrap}
+  
+  .prize-table{font-size:14px;table-layout:fixed}
+  .prize-table th,.prize-table td{padding:9px 4px}
+  .prize-table thead th{white-space:normal;font-size:12.5px;line-height:1.35;vertical-align:bottom}
+  .prize-table thead th:first-child,.prize-table tbody th,.prize-table tfoot th{width:44px}
+  .prize-table tbody tr:first-child td{font-size:15px}
+  .prize-table .unit{font-size:11px;margin-left:1px}
+  .prize-table td.fire-col{font-size:12.5px;line-height:1.5;padding:6px}
+  .ps h3{font-size:14px}
+  
+  .board-table{table-layout:auto;width:100%}
+  .board-table .bar{max-width:72px}
+  .c-sub{max-width:28vw}
+  .board-table td.numeric{font-size:14px}
+  .board-table thead th{font-size:13px;white-space:normal;line-height:1.3}
+  .board-table th,.board-table td,.board-table thead th{padding-left:5px;padding-right:5px}
+  .board-table td.numeric{font-size:13.5px}
+  .board-table thead th:first-child,.board-table .rank-cell{padding-left:8px;width:38px}
+  .board-table thead th:last-child,.board-table .reward-cell{padding-right:8px}
+  .board-table td{font-size:13.5px}
+  .board-table tbody td:first-child,.board-table thead th:first-child{padding-left:8px;padding-right:2px;width:34px}
+  .board-table thead th:last-child,.board-table tbody td:last-child{padding-right:8px}
+  .board-table .tag,.board-table .badge,.board-table .status{font-size:12px;padding:1px 6px}
+  .prize-table td.fire-col{font-size:11.5px;overflow-wrap:anywhere;hyphens:auto}
+  .board-table .tag{white-space:nowrap}
+  .board-table col{width:auto!important}
+}
+@media(max-width:400px){
+  .c-name{font-size:14px}
+  .c-sub{max-width:17vw;font-size:12px}
+  .board-table .bar{max-width:56px}
+  .board-table th,.board-table td,.board-table thead th{padding-left:4px;padding-right:4px}
+  .board-table .tag{font-size:11px;padding:1px 5px}
+}
+
 /* ===== English layout ===== */
 .hero h1 .h1-partners{letter-spacing:1.5px}
 .hero h1 .h1-theme{font-size:clamp(38px,4.4vw,58px);letter-spacing:0;white-space:normal}
@@ -1095,9 +1164,9 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     $('board-intro').innerHTML = INTRO[key];
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
-    if (key === 'user') setHead([{ t: 'Rank', w: '14%' }, { t: 'User', w: '30%' }, { t: 'Community', w: '24%', m: true }, { t: 'Volume (U)', w: '18%', num: true }, { t: 'Est. reward', w: '14%', num: true }]);
-    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume (U)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Est. reward', w: '12%', num: true }]);
-    else setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '35%' }, { t: 'Active users', w: '14%', num: true, m: true }, { t: 'Volume (U)', w: '22%', num: true }, { t: 'Est. reward', w: '16%', num: true }]);
+    if (key === 'user') setHead([{ t: 'Rank', w: '14%' }, { t: 'User', w: '30%' }, { t: 'Community', w: '24%', m: true }, { t: 'Volume (U)', w: '18%', num: true }, { t: 'Reward', w: '14%', num: true }]);
+    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume (U)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Reward', w: '12%', num: true }]);
+    else setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '35%' }, { t: 'Active users', w: '14%', num: true, m: true }, { t: 'Volume (U)', w: '22%', num: true }, { t: 'Reward', w: '16%', num: true }]);
     if (key === 'spark') return renderSpark(data);
     renderThresholds(key, rows);
     renderPodium(key, rows);
