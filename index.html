@@ -890,7 +890,7 @@ html,body{background-color:#0d0806}
       <div class="panel-body">
         <div class="r-key">
           <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>活动时间</h3><p class="r-big">12.02 18:00 <span>—</span> 12.15 24:00</p><p>UTC+8，只统计赛期内产生的交易</p></div>
-          <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><h3>社区交易量怎么算</h3><div class="r-formula"><span class="on">本人</span><b>+</b><span class="on">一级</span><b>+</b><span class="on">二级</span><b class="eq">≠</b><span class="off">三级及以下</span></div><p>新老用户合并；多个邀请码合并为一个名次，上下级重复部分只计一次</p></div>
+          <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><h3>社区交易量怎么算</h3><div class="r-formula"><span class="on">本人</span><b>+</b><span class="on">一级</span><b>+</b><span class="on">二级</span><b class="eq">≠</b><span class="off">三级及以下</span></div><p>新老用户合并；多个邀请码合并为一个名次，上下级重复部分只计一次。<b>新社区榜只算一级＋二级，社区长本人不计入</b></p></div>
         </div>
 
         <h3 class="r-sub">社区分类：一个社区只进一个榜</h3>
@@ -903,7 +903,7 @@ html,body{background-color:#0d0806}
         <ol class="r-steps">
           <li><span class="r-num">1</span><div><h4>无历史返佣</h4><p>Q3 前无返佣关系、无有效邀请码</p></div></li>
           <li><span class="r-num">2</span><div><h4>开通并绑定</h4><p>返佣邀请码已开通，绑定社区长 GUID</p></div></li>
-          <li><span class="r-num">3</span><div><h4>交易量 <em>≥ 20,000 U</em></h4><p>赛期一级＋二级用户合计</p></div></li>
+          <li><span class="r-num">3</span><div><h4>交易量 <em>≥ 20,000 U</em></h4><p>赛期一级＋二级用户合计，社区长本人不计入</p></div></li>
           <li><span class="r-num">4</span><div><h4>有效用户 <em>≥ 3 人</em></h4><p>一级有效交易用户，并发布一次官方公告，截图复核</p></div></li>
         </ol>
         <p class="r-foot">缺一项不计奖；未达标的新社区在榜单中只展示进度。</p>
@@ -1076,7 +1076,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     const box = $('thresholds'), note = $('th-note');
     box.hidden = note.hidden = false;
     if (key === 'new') {
-      threshold('th-a', '社区交易量满 <b>20,000</b> U', '新社区四项条件之一，按一级＋二级用户计算');
+      threshold('th-a', '一级＋二级交易量满 <b>20,000</b> U', '新社区四项条件之一，社区长本人的交易不计入');
       threshold('th-b', '一级有效交易用户 <b>3</b> 人', '另需完成签约、绑定 GUID 并发布官方公告');
       note.hidden = true;
       return;
@@ -1103,7 +1103,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
 
   const INTRO = {
     stock: '赛前已合作的返佣社区按 <b>本人＋一级＋二级</b> 交易量排名，<b>前 10 名</b>瓜分 800 U，第 1 名 200 U。',
-    new: '本期首次签约的社区，<b>四项条件齐备</b>后按交易量排名，<b>前 10 名</b>瓜分 500 U；未达标社区只展示进度。',
+    new: '本期首次签约的社区，<b>四项条件齐备</b>后按交易量排名（<b>只算一级＋二级用户，社区长本人不计入</b>），<b>前 10 名</b>瓜分 500 U；未达标社区只展示进度。',
     user: '参赛社区内的普通用户按 <b>个人交易量</b> 排名，<b>前 10 名</b>瓜分 500 U，第 1 名 120 U，不设门槛。',
     spark: '参赛社区一级、二级用户单日现货交易 <b>≥ 50 U</b> 记 1 天，<b>累计满 7 天</b>进入抽奖池，赛后公开抽 <b>10 人 × 50 U</b>，可与用户交易榜叠加。',
   };
@@ -1147,7 +1147,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
     if (key === 'user') setHead([{ t: '排名', w: '14%' }, { t: '用户', w: '30%' }, { t: '所属社区', w: '24%', m: true }, { t: '交易量（U）', w: '18%', num: true }, { t: '预计奖励', w: '14%', num: true }]);
-    else if (key === 'new') setHead([{ t: '排名', w: '13%' }, { t: '社区', w: '29%' }, { t: '有效用户', w: '13%', num: true, m: true }, { t: '交易量（U）', w: '20%', num: true }, { t: '状态', w: '13%' }, { t: '预计奖励', w: '12%', num: true }]);
+    else if (key === 'new') setHead([{ t: '排名', w: '13%' }, { t: '社区', w: '29%' }, { t: '有效用户', w: '13%', num: true, m: true }, { t: '一级＋二级交易量（U）', w: '20%', num: true }, { t: '状态', w: '13%' }, { t: '预计奖励', w: '12%', num: true }]);
     else setHead([{ t: '排名', w: '13%' }, { t: '社区', w: '35%' }, { t: '有效用户', w: '14%', num: true, m: true }, { t: '交易量（U）', w: '22%', num: true }, { t: '预计奖励', w: '16%', num: true }]);
     if (key === 'spark') return renderSpark(data);
     renderThresholds(key, rows);

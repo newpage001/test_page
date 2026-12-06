@@ -907,7 +907,7 @@ html,body{background-color:#0d0806}
       <div class="panel-body">
         <div class="r-key">
           <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Schedule</h3><p class="r-big">12.02 18:00 <span>—</span> 12.15 24:00</p><p>UTC+8. Only trades made during the contest count</p></div>
-          <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><h3>How community volume is counted</h3><div class="r-formula"><span class="on">Leader</span><b>+</b><span class="on">Tier 1</span><b>+</b><span class="on">Tier 2</span><b class="eq">≠</b><span class="off">Tier 3+</span></div><p>New and existing users combined; multiple codes merge into one entry, overlaps counted once</p></div>
+          <div class="r-card"><span class="r-ico"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><h3>How community volume is counted</h3><div class="r-formula"><span class="on">Leader</span><b>+</b><span class="on">Tier 1</span><b>+</b><span class="on">Tier 2</span><b class="eq">≠</b><span class="off">Tier 3+</span></div><p>New and existing users combined; multiple codes merge into one entry, overlaps counted once. <b>The New Community Board counts Tier 1 + Tier 2 only, not the leader's own trades</b></p></div>
         </div>
 
         <h3 class="r-sub">Community type: one board per community</h3>
@@ -920,7 +920,7 @@ html,body{background-color:#0d0806}
         <ol class="r-steps">
           <li><span class="r-num">1</span><div><h4>No prior rebates</h4><p>No rebate relationship or active code before Q3</p></div></li>
           <li><span class="r-num">2</span><div><h4>Activated and bound</h4><p>Rebate code activated and bound to the leader's GUID</p></div></li>
-          <li><span class="r-num">3</span><div><h4>Volume <em>≥ 20,000 U</em></h4><p>Tier 1 + Tier 2 users during the contest</p></div></li>
+          <li><span class="r-num">3</span><div><h4>Volume <em>≥ 20,000 U</em></h4><p>Tier 1 + Tier 2 users during the contest; the leader's own trades do not count</p></div></li>
           <li><span class="r-num">4</span><div><h4>Active users <em>≥ 3</em></h4><p>Tier-1 users who traded, plus one official announcement (screenshot required)</p></div></li>
         </ol>
         <p class="r-foot">Missing any one means no reward; unqualified new communities show progress only.</p>
@@ -1094,7 +1094,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     const box = $('thresholds'), note = $('th-note');
     box.hidden = note.hidden = false;
     if (key === 'new') {
-      threshold('th-a', 'Community volume <b>20,000</b> U', 'One of four new-community conditions (Tier 1 + Tier 2)');
+      threshold('th-a', 'Tier 1 + Tier 2 volume <b>20,000</b> U', 'One of four new-community conditions; the community leader\'s own trades do not count');
       threshold('th-b', 'Active Tier-1 traders <b>3</b>', 'Also requires sign-up, GUID binding and an official announcement');
       note.hidden = true;
       return;
@@ -1121,7 +1121,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
 
   const INTRO = {
     stock: 'Existing referral communities rank by <b>leader + Tier 1 + Tier 2</b> volume; the <b>top 10</b> share 800 U, #1 gets 200 U.',
-    new: 'Communities joining for the first time rank by volume once <b>all four conditions</b> are met; the <b>top 10</b> share 500 U. Unqualified ones show progress only.',
+    new: 'Communities joining for the first time rank by volume once <b>all four conditions</b> are met (<b>Tier 1 + Tier 2 only; the community leader\'s own trades do not count</b>); the <b>top 10</b> share 500 U. Unqualified ones show progress only.',
     user: 'Members of participating communities rank by <b>personal volume</b>; the <b>top 10</b> share 500 U, #1 gets 120 U. No minimum.',
     spark: 'Tier-1 and Tier-2 users of participating communities log 1 day for each day with <b>≥ 50 U</b> of spot trading. <b>Reach 7 days</b> to enter the draw — <b>10 winners × 50 U</b> drawn publicly after the contest, stackable with the Trader Board.',
   };
@@ -1165,7 +1165,7 @@ const CAMPAIGN_ID = '2026-12-02_2026-12-16';
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
     if (key === 'user') setHead([{ t: 'Rank', w: '14%' }, { t: 'User', w: '30%' }, { t: 'Community', w: '24%', m: true }, { t: 'Volume (U)', w: '18%', num: true }, { t: 'Reward', w: '14%', num: true }]);
-    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume (U)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Reward', w: '12%', num: true }]);
+    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Tier 1+2 volume (U)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Reward', w: '12%', num: true }]);
     else setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '35%' }, { t: 'Active users', w: '14%', num: true, m: true }, { t: 'Volume (U)', w: '22%', num: true }, { t: 'Reward', w: '16%', num: true }]);
     if (key === 'spark') return renderSpark(data);
     renderThresholds(key, rows);
