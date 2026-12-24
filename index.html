@@ -159,17 +159,16 @@ h1{color:var(--ink);line-height:1.05}
 .empty-state[hidden]{display:none}
 .empty-state h3{font-size:16px;color:var(--ink)}
 .empty-state p{font-size:14px;color:var(--ink-2)}
-.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:14px;padding:22px 28px 6px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 28px 4px}
 .podium[hidden]{display:none}
-.pod{position:relative;padding:18px 14px 14px;text-align:center;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
-.pod.p1{order:2;padding-top:26px;border-color:var(--gold-2);background:linear-gradient(var(--gold-soft),var(--gold-soft)) top/100% 6px no-repeat,var(--surface)}
-.pod.p2{order:1}.pod.p3{order:3}
-.pod .crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:var(--gold-2)}
-.pod-name{margin-top:8px;font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pod-sub{font-size:13px;color:var(--ink-3);min-height:20px}
-.pod-vol{margin-top:4px;font-family:var(--num);font-size:18px;color:var(--ink)}
-.pod-reward{display:inline-block;margin-top:8px;padding:2px 12px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:13px}
-.pod-reward b{font-family:var(--num);font-size:17px}
+.pod{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.pod.p1{border-color:var(--gold-2);background:var(--gold-soft)}
+.pod .medal{grid-row:1 / span 2}
+.pod-name{grid-column:2;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-sub{grid-column:2;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-vol{grid-column:3;grid-row:1;text-align:right;font-family:var(--num);font-size:16px;color:var(--ink)}
+.pod-reward{grid-column:3;grid-row:2;text-align:right;color:var(--gold);font-size:12px}
+.pod-reward b{font-family:var(--num);font-size:15px}
 .pod.empty .pod-name{color:var(--ink-3);font-weight:600}
 .medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-family:var(--num);font-size:15px;font-weight:700}
 .medal.m1{background:#f3c552;color:#5a3d00}.medal.m2{background:#d6dde9;color:#2c3a52}.medal.m3{background:#e9b48a;color:#5a2f0c}
@@ -223,6 +222,8 @@ h1{color:var(--ink);line-height:1.05}
 .vc{font-family:var(--num);font-size:16px;color:var(--ink);text-align:right}
 .vc i{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .vc i s{display:block;height:100%;background:var(--red);text-decoration:none}
+.vote-list li.vote-line{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:0;font-size:13px;font-weight:700;color:var(--gold)}
+.vote-line::before,.vote-line::after{content:"";flex:1;border-top:1px dashed var(--gold-2)}
 .vote-btn{height:36px;border-radius:var(--r-sm);border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:14px;font-weight:700}
 .vote-btn:hover{background:var(--navy-2)}
 .vote-btn:disabled{background:var(--surface);border-color:var(--line);color:var(--ink-3);cursor:default}
@@ -341,9 +342,13 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;heigh
   .thresholds,.empty-state{margin-left:18px;margin-right:18px}
   .thresholds{grid-template-columns:1fr}
   .th-item+.th-item{border-left:0;border-top:1px solid var(--line-2)}
-  .podium{padding:20px 18px 4px;gap:8px}
-  .pod{padding:14px 8px 10px}
+  .podium{grid-template-columns:1fr;padding:12px 18px 4px;gap:6px}
+  .pod{grid-template-columns:24px minmax(0,1fr) auto 52px;column-gap:10px;padding:6px 12px}
+  .pod .medal{grid-row:1;width:24px;height:24px;font-size:13px}
+  .pod-sub{display:none}
   .pod-name{font-size:15px}
+  .pod-vol{font-size:14px}
+  .pod-reward{grid-column:4;grid-row:1}
   .board-table{font-size:14px}
   .board-table th:first-child,.board-table td:first-child{padding-left:18px}
   .board-table th:last-child,.board-table td:last-child{padding-right:18px}
@@ -575,7 +580,7 @@ const endsAt = Date.parse('2027-01-05T00:00:00+08:00');
     const rows = data.candidates || [], max = rows.reduce((m, r) => Math.max(m, r.votes), 0);
     empty.hidden = rows.length > 0;
     empty.textContent = phase === 'upcoming' ? '开赛后，两个社区榜排进名次的社区会出现在这里。' : '暂时还没有社区排进名次，榜单更新后会自动出现。';
-    list.replaceChildren(...rows.map(r => {
+    const items = rows.map(r => {
       const li = el('li', (r.rank <= 10 && r.votes > 0 ? 'top' : '') + (data.votedFor === r.name ? ' mine' : ''));
       const name = el('div', 'vn'); const b = el('b', null, r.name);
       if (r.merch) b.append(el('em', null, '另得 ' + r.merch + ' 份周边'));
@@ -586,7 +591,10 @@ const endsAt = Date.parse('2027-01-05T00:00:00+08:00');
       btn.addEventListener('click', () => vote(r.name));
       li.append(el('span', 'vr', String(r.rank)), name, c, btn);
       return li;
-    }));
+    });
+    const cut = rows.findIndex(r => r.rank > 10);   // 第 10 名和第 11 名之间画获奖线
+    if (cut > 0) items.splice(cut, 0, el('li', 'vote-line', '获奖线 · 以上 10 名各得 30 U'));
+    list.replaceChildren(...items);
   }
   async function load() {
     try {
@@ -676,7 +684,6 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     head.replaceChildren(tr);
   }
 
-  const CROWN = '<svg aria-hidden="true" viewBox="0 0 24 24" width="34" height="34"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor"/></svg>';
   function rankCell(rank) {
     const th = el('th', 'rank-cell'); th.scope = 'row';
     if (rank >= 1 && rank <= 3) th.append(el('span', 'medal m' + rank, String(rank)));
@@ -693,7 +700,6 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     const ranked = rows.filter(r => r.reward > 0 && r.rank).sort((a, b) => a.rank - b.rank);
     box.replaceChildren(...[0, 1, 2].map(i => {
       const r = ranked[i], card = el('div', 'pod p' + (i + 1) + (r ? '' : ' empty'));
-      if (i === 0) { const c = el('span', 'crown'); c.innerHTML = CROWN; card.append(c); }
       card.append(el('span', 'medal m' + (i + 1), String(i + 1)));
       card.append(el('p', 'pod-name', r ? (key === 'user' ? r.user : r.name) : '虚位以待'));
       card.append(el('p', 'pod-sub', r ? (key === 'user' ? r.community || '' : r.code || '') : '开赛后实时更新'));
