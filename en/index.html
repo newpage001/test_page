@@ -201,6 +201,7 @@ h1{color:var(--ink);line-height:1.05}
 .board-foot b{color:var(--ink)}
 .board-foot a{color:var(--navy-2);font-weight:600}
 .m-only{display:none}
+.cents{font-style:normal}
 
 /* 社群人气投票 */
 .vote-total{font-size:14px;color:var(--ink-3);white-space:nowrap}
@@ -352,7 +353,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;heigh
   .board-table{font-size:14px}
   .board-table th:first-child,.board-table td:first-child{padding-left:18px}
   .board-table th:last-child,.board-table td:last-child{padding-right:18px}
-  .hide-m{display:none}
+  .hide-m{display:none!important}
   .m-only{display:block}
   .board-foot{padding:12px 18px 16px;flex-direction:column}
   .prize-table th,.prize-table td{padding:9px 8px}
@@ -386,8 +387,56 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;heigh
 .seal{font-size:11px;width:40px;height:40px}
 .rules{grid-template-columns:210px minmax(0,1fr)}
 .conds li{grid-template-columns:24px 190px 1fr}
-@media (max-width:900px){.h1-theme{font-size:44px}}
+@media (max-width:900px){.h1-theme{font-size:44px}.rules{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.h1-theme{font-size:38px}.h1-main{font-size:18px}.conds li{grid-template-columns:24px 1fr}}
+/* 手机窄屏 + 安卓系统大字体：列宽跟着内容走，数字不换行，社区名占剩余宽度 */
+@media (max-width:640px){
+  body{padding-bottom:92px}
+  .board-table{table-layout:auto}
+  .board-table col{width:auto!important}
+  .board-table thead th,.board-table tbody td,.board-table tbody th{padding-left:5px;padding-right:5px}
+  .board-table th:first-child,.board-table td:first-child{padding-left:14px}
+  .board-table th:last-child,.board-table td:last-child{padding-right:14px}
+  .board-table thead th,.board-table .numeric,.board-table .rank-cell{white-space:nowrap}
+  .board-table .col-name{width:100%;max-width:0}
+  .board-table .divider-row td{padding:8px 14px;white-space:normal}
+  .c-sub{overflow-wrap:anywhere;line-height:1.5}
+  .tag.m-only{display:table;margin-top:4px;white-space:normal}
+  .pod{display:flex;flex-wrap:wrap;gap:0 8px}
+  .pod-name{flex:1 1 4.6em;min-width:0}
+  .pod-reward{min-width:3.6em;margin-left:auto}
+  .board-table th.col-name{overflow:hidden;text-overflow:ellipsis}
+  .prize-table th,.prize-table td{padding-left:4px;padding-right:4px}
+  .prize-table th:first-child{width:auto}
+  .prize-table{font-size:13px}
+  .prize-table td{font-size:14px;padding-left:2px;padding-right:2px}
+  .prize-table thead th{font-size:12px;letter-spacing:-.2px;white-space:normal}
+  .pod-vol,.pod-reward{white-space:nowrap}
+  .status-row,.board-meta,.countdown-wrap{flex-wrap:wrap}
+  .countdown-wrap{gap:0 10px}
+  #countdown-label{white-space:nowrap}
+  .rail{margin-top:4.6em}
+  .stop{line-height:1.5}
+  .stops{height:4.2em}
+  .stop.ny{top:auto;bottom:calc(4.2em + 25px)}
+  .prize-table tbody th{white-space:nowrap}
+  .chip{height:auto;min-height:28px}
+  .data-status,.data-status+*{white-space:nowrap}
+  .conds h4,.conds em{white-space:normal}
+  .rules{grid-template-columns:minmax(0,1fr)}
+  .rule>div{min-width:0;overflow-wrap:break-word}
+  .conds li>*,.legend li>*{min-width:0}
+  .vn em{display:block;width:fit-content;white-space:normal;max-width:100%;margin:3px 0 0}
+  .board-meta>*{white-space:normal!important}
+  .h1-theme{font-size:min(38px,10vw)}
+  .hero-copy,.hero-copy>*{min-width:0}
+  .mobile-action{gap:8px;padding-left:12px;padding-right:12px}
+  .mobile-action .btn{white-space:nowrap;padding:0 8px}
+  .mobile-action .btn-cta span{display:none}
+  .mobile-action .btn-secondary,.can-share .mobile-action .btn-secondary{flex:0 1 28%;min-width:max-content}
+  .can-share .mobile-action .share-mini{flex:0 0 auto;min-width:52px;padding:0 6px;white-space:nowrap}
+}
+@media (max-width:340px){.can-share .mobile-action .share-mini{display:none}}
 </style>
 </head>
 <body>
@@ -488,7 +537,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;heigh
       <div class="sec-body">
         <div class="table-scroll"><table class="prize-table"><caption class="sr-only">Rewards by rank for the four boards, in USD</caption>
           <thead><tr><th scope="col">Rank</th><th scope="col">Existing<i class="hide-m"> Community</i></th><th scope="col">New<i class="hide-m"> Community</i></th><th scope="col">Group<i class="hide-m"> Chat</i></th><th scope="col">Trader<i class="hide-m"> Board</i></th><th scope="col"><i class="hide-m">Daily </i>Spark</th></tr></thead>
-          <tbody><tr><th scope="row">#1</th><td>$200</td><td>$200</td><td>$200</td><td>$120</td><td class="fire-col" rowspan="10">Public draw<br>among qualifiers<br>50 × $10</td></tr><tr><th scope="row">#2</th><td>$150</td><td>$150</td><td>$150</td><td>$90</td></tr><tr><th scope="row">#3</th><td>$120</td><td>$120</td><td>$120</td><td>$70</td></tr><tr><th scope="row">#4</th><td>$95</td><td>$95</td><td>$95</td><td>$60</td></tr><tr><th scope="row">#5</th><td>$75</td><td>$75</td><td>$75</td><td>$50</td></tr><tr><th scope="row">#6</th><td>$55</td><td>$55</td><td>$55</td><td>$40</td></tr><tr><th scope="row">#7</th><td>$40</td><td>$40</td><td>$40</td><td>$30</td></tr><tr><th scope="row">#8</th><td>$30</td><td>$30</td><td>$30</td><td>$20</td></tr><tr><th scope="row">#9</th><td>$20</td><td>$20</td><td>$20</td><td>$10</td></tr><tr><th scope="row">#10</th><td>$15</td><td>$15</td><td>$15</td><td>$10</td></tr></tbody>
+          <tbody><tr><th scope="row">#1</th><td>$200</td><td>$200</td><td>$200</td><td>$120</td><td class="fire-col" rowspan="10">Public draw<br><i class="hide-m">among qualifiers<br></i>50 × $10</td></tr><tr><th scope="row">#2</th><td>$150</td><td>$150</td><td>$150</td><td>$90</td></tr><tr><th scope="row">#3</th><td>$120</td><td>$120</td><td>$120</td><td>$70</td></tr><tr><th scope="row">#4</th><td>$95</td><td>$95</td><td>$95</td><td>$60</td></tr><tr><th scope="row">#5</th><td>$75</td><td>$75</td><td>$75</td><td>$50</td></tr><tr><th scope="row">#6</th><td>$55</td><td>$55</td><td>$55</td><td>$40</td></tr><tr><th scope="row">#7</th><td>$40</td><td>$40</td><td>$40</td><td>$30</td></tr><tr><th scope="row">#8</th><td>$30</td><td>$30</td><td>$30</td><td>$20</td></tr><tr><th scope="row">#9</th><td>$20</td><td>$20</td><td>$20</td><td>$10</td></tr><tr><th scope="row">#10</th><td>$15</td><td>$15</td><td>$15</td><td>$10</td></tr></tbody>
           <tfoot><tr><th scope="row">Total</th><td>$800</td><td>$800</td><td>$800</td><td>$500</td><td style="text-align:center">$500</td></tr></tfoot>
         </table></div>
         <p class="note">Plus a BD Referral Bonus of $300 (10 × $30), paid on achievement without taking a board slot, and a Community Vote of $300 ($30 each for the top 10; the top 3 also get 20 / 10 / 5 Ave merch packs shipped free).</p>
@@ -543,7 +592,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;heigh
     <span class="footer-event">New Year Community Rush · Dec 18, 2026 – Jan 4, 2027</span>
   </div></footer>
 
-  <div class="mobile-action"><button type="button" class="share-mini" data-share data-share-wrap hidden aria-label="Share to a community"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg><span>Share</span></button><a class="btn btn-secondary" href="#leaderboard">View board</a><a class="btn btn-cta" href="https://t.me/EvainAveai" target="_blank" rel="noopener noreferrer">Sign up on TG <span aria-hidden="true">↗</span></a></div>
+  <div class="mobile-action"><button type="button" class="share-mini" data-share data-share-wrap hidden aria-label="Share to a community"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg><span>Share</span></button><a class="btn btn-secondary" href="#leaderboard">Board</a><a class="btn btn-cta" href="https://t.me/EvainAveai" target="_blank" rel="noopener noreferrer">Sign up on TG <span aria-hidden="true">↗</span></a></div>
 <script>
 const startsAt = Date.parse('2026-12-18T14:00:00+08:00');
 // ends 12/15 24:00 = 12/16 00:00
@@ -691,7 +740,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     const colgroup = $('board-cols'), head = $('board-head');
     colgroup.replaceChildren(...cols.map(c => { const col = el('col'); col.style.width = c.w; if (c.m) col.className = 'hide-m'; return col; }));
     const tr = el('tr');
-    cols.forEach(c => { const th = el('th', (c.num ? 'numeric ' : '') + (c.m ? 'hide-m' : ''), c.t); th.scope = 'col'; tr.append(th); });
+    cols.forEach(c => { const th = el('th', (c.num ? 'numeric ' : '') + (c.m ? 'hide-m' : '') + (!c.num && !c.m && /社区|用户|User|Trader|Community/.test(c.t) ? 'col-name' : '')); th.append(el('span', 'hide-m', c.t), el('span', 'm-only', c.t.replace(' ($)', '').replace('Chat volume', 'Volume').replace(/^Community.*/, 'Name').replace('Active days', 'Days'))); th.scope = 'col'; tr.append(th); });
     head.replaceChildren(tr);
   }
 
@@ -702,7 +751,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     return th;
   }
   function volCell(v, max) {
-    const td = el('td', 'numeric vol-cell'); td.append(el('span', 'vol-num', vol.format(v)));
+    const td = el('td', 'numeric vol-cell'); td.append(volText('vol-num', v, 'span'));
     const bar = el('span', 'bar'), fill = el('i'); fill.style.width = (max > 0 ? Math.max(2, v / max * 100) : 0).toFixed(1) + '%';
     bar.append(fill); td.append(bar); return td;
   }
@@ -714,7 +763,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
       card.append(el('span', 'medal m' + (i + 1), String(i + 1)));
       card.append(el('p', 'pod-name', r ? (key === 'user' ? r.user : r.name) : 'Open spot'));
       card.append(el('p', 'pod-sub', r ? (key === 'user' ? r.community || '' : enCode(r.code)) : 'Updates after start'));
-      card.append(el('p', 'pod-vol', r ? '$' + vol.format(r.volume) : '—'));
+      if (r) { const pv = volText('pod-vol', r.volume, 'p'); pv.prepend('$'); card.append(pv); } else card.append(el('p', 'pod-vol', '—'));
       const rw = el('p', 'pod-reward'); rw.append(el('b', null, '$' + String(r ? r.reward : prizes[i])));
       card.append(rw);
       return card;
@@ -723,10 +772,11 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
   function dividerRow(cols, count) {
     const tr = el('tr', 'divider-row'), td = el('td', null, 'Prize line · top ' + count + ' win; keep pushing below'); td.colSpan = cols; tr.append(td); return tr;
   }
-  function nameCell(name, sub) { const td = el('td'); td.append(el('span', 'c-name', name)); if (sub) td.append(el('span', 'c-sub', sub)); return td; }
+  function nameCell(name, sub) { const td = el('td', 'col-name'); td.append(el('span', 'c-name', name)); if (sub) td.append(el('span', 'c-sub', sub)); return td; }
   function numCell(v, extra) { return el('td', 'numeric' + (extra ? ' ' + extra : ''), v); }
   function rewardCell(r) { return el('td', 'numeric reward-cell' + (r ? '' : ' none'), r ? '$' + r : '—'); }
   const enCode = c => String(c || '').replace(/^\u5408\u5e76(\d+)\u4e2a\u9080\u8bf7\u7801$/, '$1 codes merged');
+  function volText(cls, v, tag, unit) { const n = el(tag, cls), [a, b] = vol.format(v).split('.'); n.append(a, el('i', 'cents hide-m', '.' + b)); if (unit) n.append(el('i', 'cents hide-m', unit)); return n; }
   const pad = n => String(n).padStart(2, '0');
 
   function threshold(id, text, hint, open) {
@@ -755,7 +805,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     BOARDS[key].prizes.forEach((p, i) => {
       const tr = el('tr', 'placeholder-row'); const cols = $('board-head').querySelectorAll('th').length;
       tr.append(rankCell(i + 1), nameCell('Open spot'));
-      for (let c = 2; c < cols - 1; c++) tr.append(numCell('—', c === 2 ? 'hide-m' : ''));
+      for (let c = 2; c < cols - 1; c++) tr.append(numCell('—', c === 2 || (key === 'new' && c === 4) ? 'hide-m' : ''));
       tr.append(rewardCell(p));
       frag.append(tr);
     });
@@ -790,7 +840,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
       const frag = document.createDocumentFragment();
       rows.forEach(r => {
         const tr = el('tr', r.qualified ? 'prize-row' : '');
-        const who = el('td'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
+        const who = el('td', 'col-name'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
         const days = el('td', 'numeric vol-cell'); days.append(el('span', 'vol-num', Math.min(r.days, 99) + ' / ' + SPARK_DAYS));
         const bar = el('span', 'bar'), fill = el('i'); fill.style.width = Math.max(4, Math.min(100, r.days / SPARK_DAYS * 100)).toFixed(0) + '%'; bar.append(fill); days.append(bar);
         const st = el('td'); st.append(el('span', 'tag ' + (r.qualified ? 'ok' : 'no'), r.qualified ? 'Qualified' : (SPARK_DAYS - r.days) + ' more days'));
@@ -809,7 +859,7 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.board === key)));
     $('board-panel').setAttribute('aria-labelledby', 'tab-' + key);
     if (key === 'user') setHead([{ t: 'Rank', w: '14%' }, { t: 'User', w: '30%' }, { t: 'Community', w: '24%', m: true }, { t: 'Volume ($)', w: '18%', num: true }, { t: 'Reward', w: '14%', num: true }]);
-    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume ($)', w: '20%', num: true }, { t: 'Status', w: '13%' }, { t: 'Reward', w: '12%', num: true }]);
+    else if (key === 'new') setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '29%' }, { t: 'Active users', w: '13%', num: true, m: true }, { t: 'Volume ($)', w: '20%', num: true }, { t: 'Status', w: '13%', m: true }, { t: 'Reward', w: '12%', num: true }]);
     else if (key === 'chat') setHead([{ t: 'Rank', w: '14%' }, { t: 'Community chat', w: '44%' }, { t: 'Chat volume ($)', w: '26%', num: true }, { t: 'Reward', w: '16%', num: true }]);
     else setHead([{ t: 'Rank', w: '13%' }, { t: 'Community', w: '35%' }, { t: 'Active users', w: '14%', num: true, m: true }, { t: 'Volume ($)', w: '22%', num: true }, { t: 'Reward', w: '16%', num: true }]);
     if (key === 'spark') return renderSpark(data);
@@ -838,13 +888,14 @@ const CAMPAIGN_ID = '2026-12-18_2027-01-05';
         if (i > 0 && !prize && rows[i - 1].reward > 0) frag.append(dividerRow(cols, prizeCount));
         const tr = el('tr', prize ? 'prize-row' : '');
         if (key === 'user') {
-          const who = el('td'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
+          const who = el('td', 'col-name'); who.append(el('span', 'c-name', r.user || '—'), el('span', 'c-sub m-only', r.community || ''));
           tr.append(rankCell(r.rank), who, el('td', 'hide-m c-comm', r.community || '—'), volCell(r.volume, max), rewardCell(r.reward));
         } else if (key === 'new') {
           const tag = r.groupMet === false ? el('span', 'tag no', 'Group under 50')
             : el('span', 'tag ' + (r.qualified ? 'ok' : r.volumeMet && r.usersMet ? 'wait' : 'no'), r.qualified ? 'Qualified' : r.volumeMet && r.usersMet ? 'Pending check' : 'Not yet');
-          const st = el('td'); st.append(tag);
-          tr.append(rankCell(r.rank), nameCell(r.name, enCode(r.code)), numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), st, rewardCell(r.reward));
+          const st = el('td', 'hide-m'); st.append(tag);
+          const nm = nameCell(r.name, enCode(r.code)), mt = tag.cloneNode(true); mt.classList.add('m-only'); nm.append(mt);
+          tr.append(rankCell(r.rank), nm, numCell(int.format(r.effectiveUsers || 0), 'hide-m'), volCell(r.volume, max), st, rewardCell(r.reward));
         } else if (key === 'chat') {
           tr.append(rankCell(r.rank), nameCell(r.name, r.group || ''), volCell(r.volume, max), rewardCell(r.reward));
         } else {
